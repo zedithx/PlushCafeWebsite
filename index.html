@@ -15,7 +15,6 @@
 <link rel="preload" href="fonts/Nunito_800ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/cafe-base.webp" as="image">
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#yours">Skip the café</a>
@@ -48,6 +47,7 @@
       <div class="status">
         <p role="status"><span id="status">Psst. Tap somebody.</span></p>
         <span class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <a class="go" id="go" href="#cafe" hidden>Take an order</a>
       </div>
       <div class="room" id="room">
         <div class="scene" aria-hidden="true">
@@ -69,7 +69,6 @@
           <img class="layer" data-at="3" src="art/cafe-cakes.webp" width="1080" height="665" alt="">
           <img class="layer dust" src="art/cafe-dust.webp" width="1080" height="665" alt="">
         </div>
-        <a class="go" id="go" href="#cafe" hidden>Take an order</a>
       </div>
       <div class="crew" id="crew">
         <button class="toy" type="button" data-toy="duck" data-says="Is it midnight? I’ll open up." aria-label="Wake the duck">
@@ -109,7 +108,6 @@
       <div class="rail" id="rail" role="group" aria-label="Try a hat on Shelly" hidden>
         <button type="button" data-hat="" aria-pressed="true" aria-label="No hat"><span aria-hidden="true">×</span></button>
         <button type="button" data-hat="party" data-w="30" data-y="37" aria-pressed="false" aria-label="Party hat"><img src="art/hat-party.webp" width="208" height="248" alt=""></button>
-        <button type="button" data-hat="beret" data-w="42" data-y="34" aria-pressed="false" aria-label="Beret"><img src="art/hat-beret.webp" width="296" height="200" alt=""></button>
         <button type="button" data-hat="flower" data-w="46" data-y="35" aria-pressed="false" aria-label="Daisy crown"><img src="art/hat-flower.webp" width="344" height="168" alt=""></button>
         <button type="button" data-hat="strawhat" data-w="56" data-y="33" aria-pressed="false" aria-label="Straw hat"><img src="art/hat-strawhat.webp" width="416" height="216" alt=""></button>
         <button type="button" data-hat="tophat" data-w="40" data-y="35" aria-pressed="false" aria-label="Top hat"><img src="art/hat-tophat.webp" width="296" height="280" alt=""></button>
@@ -123,9 +121,9 @@
       <h2 id="yours-h">Not a toy like yours. Yours.</h2>
       <p>The bear with one eye. The turtle with an egg on its back. Take one picture and it moves in, exactly as loved as it is.</p>
       <ol class="steps" id="steps">
-        <li class="on">Photograph it</li>
-        <li>It is cut out</li>
-        <li>It wakes up</li>
+        <li class="on">Photographed</li>
+        <li>Cut out</li>
+        <li>Awake</li>
       </ol>
       <p class="small">Your photos stay on your phone unless you move to a new one. Friends see only the cut-out toy.</p>
     </div>
@@ -144,10 +142,10 @@
         <img class="guest" id="guest" src="art/fox-open.webp" width="360" height="420" alt="">
         <p><span id="who">For the fox</span><strong id="what">an espresso</strong></p>
         <img class="want" id="want" src="art/item-coffee2.webp" width="160" height="160" alt="">
-        <button class="serve" type="button" id="serve" disabled>Serve</button>
+        <button class="serve" type="button" id="serve" aria-disabled="true">Serve</button>
       </div>
       <div class="board" id="board" role="group" aria-label="The café counter, sixteen squares"></div>
-      <p class="tip" role="status"><span id="tip">Tap the espresso machine.</span></p>
+      <p class="tip" role="status"><span id="tip">Put two alike together.</span></p>
       <p class="tally"><img src="art/icon-star.webp" width="128" height="128" alt=""><span id="served">0 served tonight</span><button type="button" id="again">Clear the counter</button></p>
     </div>
   </section>
@@ -207,7 +205,7 @@
   <section class="more" aria-labelledby="more-h">
     <div data-rise>
       <p class="eyebrow">And when the café is shut</p>
-      <h2 id="more-h">A whole house to come home to</h2>
+      <h2 id="more-h">A whole palace to come home to</h2>
     </div>
     <div class="phones" data-rise>
       <img src="art/screen-cafe.webp" width="640" height="1391" alt="The café in the game: guests waiting above a board of coffee, cakes and flowers" loading="lazy">
@@ -218,7 +216,7 @@
       <li data-rise><img src="art/icon-nap.webp" width="128" height="128" alt="" loading="lazy"><h3>A game before bed</h3><p>Card pairs, hide and seek and “Who is it?”, played with your own toys.</p></li>
       <li data-rise><img src="art/icon-camera.webp" width="128" height="128" alt="" loading="lazy"><h3>Keep the real one close</h3><p>Once a week your toy asks for a photo of the real one. Loved long enough, it becomes Real.</p></li>
       <li data-rise><img src="art/icon-house.webp" width="128" height="128" alt="" loading="lazy"><h3>Make it yours</h3><p>Hats, glasses and scarves that fit your toy. Four rooms and twenty makeovers.</p></li>
-      <li data-rise><img src="art/icon-friends.webp" width="128" height="128" alt="" loading="lazy"><h3>Bring friends</h3><p>Visit each other’s houses, post parcels and swap spares.</p></li>
+      <li data-rise><img src="art/icon-friends.webp" width="128" height="128" alt="" loading="lazy"><h3>Bring friends</h3><p>Visit each other’s palaces, post parcels and swap spares.</p></li>
     </ul>
   </section>
 
