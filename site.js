@@ -164,12 +164,12 @@ function drawRows(focus) {
 }
 // A ring on whatever would be taken or would squash, once the picture has caught up.
 function ring() {
-  const top = stack[stack.length - 1], asked = t => seats.some(g => g.want === t), any = rows[0].some(asked)
-  $$('button', fall).forEach((b, l) => b.classList.toggle('good', any ? asked(rows[0][l]) : rows[0][l] === top))
+  const top = stack[stack.length - 1], asked = t => seats.some(g => g.want === t), any = rows[0].some(asked), pick = rows[0].findIndex(any ? asked : t => t === top)
+  $$('button', fall).forEach((b, l) => b.classList.toggle('good', l === pick))
 }
 function step() {
   const f = frames.shift(); show(f); if (f.sound) play(f.sound)
-  showing = frames.length ? setTimeout(step, BEAT) : 0
+  showing = frames.length ? setTimeout(step, f.took >= 0 ? 700 : BEAT) : 0
   if (!frames.length) ring()
 }
 function take(l) {
