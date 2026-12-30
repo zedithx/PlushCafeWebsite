@@ -1,23 +1,58 @@
-// Wake the toys, put the café right, turn the postcards, light the lane. Nothing is kept, counted or sent anywhere.
+// Wake the toys, cut one out, carry the tray, turn the postcards, mend the lane. Nothing is kept, counted or sent anywhere.
 const $ = (q, from = document) => from.querySelector(q), $$ = (q, from = document) => [...from.querySelectorAll(q)]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-const say = ['Psst. Tap somebody.', 'One up. That’s the painting done.', 'Two up. There’s a window now.', 'Three up. There’s cake.', 'Four up. Somebody found a piano.', 'The café is open!']
-const again = { duck: ['The cakes are not all for me. Officially.', 'One tea, no hurry.'], fox: ['Two sugars. I never forget a sugar.', 'Mind the wet floor.'], penguin: ['Table for one? Excellent choice.', 'I dressed for this.'], bunny: ['I made a heart in the milk.', 'Is there a nap break?'], frog: ['I know one song. Sit down.', 'Tips go in the teapot.'] }
+document.documentElement.classList.add('js')
+
+// Sound is off until somebody asks for it.
+let loud = false, desk
+const clips = {}, names = ['pop', 'boing', 'chime', 'coin', 'tap', 'fanfare', 'squeak', 'whoosh']
+// One audio desk, opened by the press that asks for sound, so later sounds are allowed on phones too.
+const fetchClip = name => clips[name] ||= fetch(`sfx/${name}.mp3`).then(r => r.arrayBuffer())
+  .then(b => new Promise((ok, no) => desk.decodeAudioData(b, ok, no))).catch(() => { delete clips[name]; return null })
+function play(name) {
+  if (!loud || !desk) return
+  if (desk.state !== 'running') desk.resume()
+  fetchClip(name).then(clip => {
+    if (!clip || !loud) return
+    const from = desk.createBufferSource(), level = desk.createGain()
+    level.gain.value = .45; from.buffer = clip; from.connect(level); level.connect(desk.destination); from.start()
+  })
+}
+$('#sound').addEventListener('click', e => {
+  loud = !loud; e.currentTarget.setAttribute('aria-pressed', loud)
+  $('#sound-says').textContent = loud ? 'Sound on' : 'Sound off'
+  if (!loud) return void desk?.suspend()
+  const Desk = window.AudioContext || window.webkitAudioContext
+  if (!Desk) return
+  desk ||= new Desk(); desk.resume(); names.forEach(fetchClip); play('chime')
+})
+
+const bar = $('#bar'), solid = () => bar.classList.toggle('solid', scrollY > 40)
+addEventListener('scroll', solid, { passive: true }); solid()
+
+if ('IntersectionObserver' in window && !calm) {
+  const seen = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
+  $$('[data-rise]').forEach(el => seen.observe(el))
+} else $$('[data-rise]').forEach(el => el.classList.add('seen'))
 
 const hop = el => { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop') }
+function party(where, n = 40) {
+  if (calm) return
+  const colours = ['#AE452F', '#3F6F55', '#E9B44C', '#F2A7B5', '#7F9BD1']
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 280
+    b.className = 'bit'; b.style.cssText = `left:50%;top:45%;background:${colours[i % 5]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`
+    where.append(b); setTimeout(() => b.remove(), 1400)
+  }
+}
+
+// The café: each toy woken puts a part of the room right.
+const say = ['Psst. Tap somebody.', 'One up. That’s the painting done.', 'Two up. There’s a window now.', 'Three up. There’s cake.', 'Four up. Somebody found a piano.', 'The café is open.']
+const again = { duck: ['The cakes are not all for me. Officially.', 'One tea, no hurry.'], fox: ['Two sugars. I never forget a sugar.', 'Mind the wet floor.'], penguin: ['Table for one? Excellent choice.', 'I dressed for this.'], bunny: ['I made a heart in the milk.', 'Is there a nap break?'], frog: ['I know one song. Sit down.', 'Tips go in the teapot.'] }
 let up = 0, bubble
 function speak(toy, words) {
   bubble?.remove(); bubble = document.createElement('span'); bubble.className = 'bubble'; bubble.textContent = words; toy.append(bubble)
   const mine = bubble; setTimeout(() => mine.remove(), 3200)
-}
-function party(room) {
-  if (calm) return
-  const colours = ['#AE452F', '#3F6F55', '#E9B44C', '#F2A7B5', '#7F9BD1']
-  for (let i = 0; i < 34; i++) {
-    const b = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 260
-    b.className = 'bit'; b.style.cssText = `left:50%;top:45%;background:${colours[i % 5]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`
-    room.append(b); setTimeout(() => b.remove(), 1400)
-  }
 }
 for (const toy of $$('.toy')) {
   const name = toy.dataset.toy, img = $('img', toy); let taps = 0
@@ -25,27 +60,166 @@ for (const toy of $$('.toy')) {
   toy.addEventListener('click', () => {
     hop(toy)
     if (toy.classList.contains('awake')) {
-      const words = again[name][taps++ % 2]; img.src = `art/${name}-happy.webp`; speak(toy, words); $('#status').textContent = words
-      setTimeout(() => { img.src = `art/${name}-open.webp` }, 1400); return
+      const words = again[name][taps++ % 2]; img.src = `art/${name}-happy.webp`; speak(toy, words); $('#status').textContent = words; play('squeak')
+      setTimeout(() => { if (up < 5) img.src = `art/${name}-open.webp` }, 1400); return
     }
     toy.classList.add('awake'); toy.setAttribute('aria-label', `Talk to the ${name}`); img.src = `art/${name}-open.webp`; speak(toy, toy.dataset.says)
-    up++; $('.dust').classList.add('gone')
+    up++; $('.dust').classList.add('gone'); $$('#pips i')[up - 1].classList.add('on'); $('#room').style.setProperty('--up', up)
     $$(`#room .layer[data-at="${up}"]`).forEach((l, i) => { l.style.setProperty('--n', i); l.classList.add('in') })
-    $('#status').textContent = say[up]
-    if (up === 5) { party($('.stage')); for (const t of $$('.toy')) { const i = $('img', t); i.src = `art/${t.dataset.toy}-happy.webp` } }
+    $('#status').textContent = say[up]; play(up === 5 ? 'fanfare' : 'pop')
+    if (up === 5) { party($('.stage')); $('#pips').hidden = true; $('#go').hidden = false; for (const t of $$('.toy')) $('img', t).src = `art/${t.dataset.toy}-happy.webp` }
   })
 }
 
-const lines = ['P.S. The real one will want to hear about this. Do the voice.', 'The egg is a long story.', 'Meet Shelly. Shelly is real.']; let line = 0
-$('#turtle').addEventListener('click', e => { hop(e.currentTarget); $('#turtle-says').textContent = lines[line++ % lines.length] })
+// One picture: photographed, cut out, awake. Then it tries on hats.
+const shoot = $('#shoot'), sitter = $('#sitter'), caption = $('#shoot-says'), steps = $$('#steps li')
+const hello = ['The egg is a long story.', 'P.S. The real one will want to hear about this. Do the voice.', 'Shelly is real. That is the point.']; let hi = 0
+$('#snap').addEventListener('click', e => {
+  const snap = e.currentTarget, here = document.activeElement === snap
+  snap.disabled = true; play('tap')
+  shoot.classList.add('snapped'); steps[1].classList.add('on'); caption.textContent = 'Cut out, edge and all.'
+  setTimeout(() => {
+    shoot.classList.add('awake'); steps[2].classList.add('on'); hop(sitter); play('boing'); caption.textContent = 'Awake. Now, a hat?'
+    snap.hidden = true; $('#rail').hidden = false; if (here) $('#rail button').focus({ preventScroll: true })
+  }, 1300)
+})
+$('#turtle').addEventListener('click', () => { hop(sitter); caption.textContent = hello[hi++ % hello.length]; play('squeak') })
+for (const b of $$('#rail button')) b.addEventListener('click', () => {
+  const worn = $('#worn'), hat = b.dataset.hat
+  $$('#rail button').forEach(o => o.setAttribute('aria-pressed', o === b))
+  if (hat) {
+    worn.src = `art/hat-${hat}.webp`; worn.style.width = `${b.dataset.w}%`; worn.style.bottom = `${b.dataset.y}%`; worn.hidden = false
+    worn.classList.remove('drop'); void worn.offsetWidth; worn.classList.add('drop'); caption.textContent = `${b.getAttribute('aria-label')}. It fits.`
+  } else { worn.hidden = true; caption.textContent = 'No hat. Also a look.' }
+  hop(sitter); play('pop')
+})
 
+// The café's game, Top Heavy, in small: rows of treats come down, the toy catches one on its head, two alike squash into the next, and guests help themselves.
+const treats = ['good butter', 'a cookie', 'a croissant', 'a doughnut', 'a cinnamon roll', 'a slice of cake'], the = t => 'the ' + treats[t - 1].replace(/^an? /, '')
+const guests = ['fox', 'bunny', 'penguin', 'frog', 'duck'], firstRows = [[1, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2]], firstWants = [2, 3, 3, 4, 4]
+const BEST = 6, TALL = 5, BEAT = 340, fall = $('#fall'), tower = $('#tower'), pic = t => `art/item-bake${t}.webp`
+let stack, rows, seats, served, sent, made, lane, frames = [], showing, cheered
+
+function row() {
+  const n = made++; if (firstRows[n]) return [...firstRows[n]]
+  const r = Array.from({ length: 4 }, () => { const x = Math.random() * 10; return x < 3.3 ? 1 : x < 6.6 ? 2 : x < 8.8 ? 3 : 4 })
+  if (r.every(t => t === r[0])) r[Math.floor(Math.random() * 4)] = r[0] % 4 + 1
+  return r
+}
+function arrive(seat) {
+  const n = sent++, free = guests.filter(g => !seats.some(s => s.who === g))
+  // Only what the tower can really make, and never all three after the same thing.
+  const others = seats.filter((s, k) => k !== seat).map(s => s.want), fresh = [2, 3, 3, 4, 4].filter(t => !(others[0] === t && others[1] === t))
+  return { who: free[n % free.length], want: firstWants[n] || fresh[Math.floor(Math.random() * fresh.length)] }
+}
+// Every change is kept as a picture of the moment, and they are shown one beat apart, so it can be seen who did what.
+const snap = fx => frames.push({ stack: [...stack], seats: seats.map(g => ({ ...g })), served, ...fx })
+function hand(seat, at) {
+  const g = seats[seat], grows = at > 0 && stack[at - 1] < BEST
+  if (at >= 0) stack.splice(at, 1)
+  if (grows) stack[at - 1]++
+  served++; const say = served === 5 ? 'Five served. Shelly has the job.' : `The ${g.who} takes ${the(g.want)}.`
+  snap({ took: seat, grew: grows ? at - 1 : -1, sound: 'coin', say })
+  seats[seat] = arrive(seat); snap({ seat, say })
+}
+function settle() {
+  for (;;) {
+    let at = -1, seat = -1
+    for (let i = stack.length - 1; i >= 0 && at < 0; i--) { seat = seats.findIndex(g => g.want === stack[i]); if (seat >= 0) at = i }
+    if (at >= 0) { hand(seat, at); continue }
+    let i = stack.length - 1; while (i > 0 && stack[i] !== stack[i - 1]) i--
+    if (i <= 0) return
+    const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t; snap({ squash: i - 1, sound: 'chime', say: `Two squash into ${treats[t - 1]}.` })
+  }
+}
+function show(f) {
+  $('#seats').replaceChildren(...f.seats.map((g, j) => {
+    const li = document.createElement('li'), who = new Image(), want = new Image(), words = document.createElement('span')
+    who.src = `art/${g.who}-${f.took === j ? 'happy' : 'open'}.webp`; want.src = pic(g.want); who.alt = want.alt = ''; want.className = 'want'
+    words.className = 'sr'; words.textContent = `The ${g.who} wants ${treats[g.want - 1]}.`
+    li.append(who, want, words); if (f.seat === j) li.className = 'new'; if (f.took === j) li.className = 'took'
+    return li
+  }))
+  tower.replaceChildren(...f.stack.map((t, i) => {
+    const li = document.createElement('li'), img = new Image(); img.src = pic(t); img.alt = treats[t - 1]; li.append(img)
+    if (f.add && i === f.stack.length - 1) li.className = 'drop'
+    if (f.squash === i || f.grew === i) li.className = 'merge'
+    return li
+  }))
+  tower.classList.toggle('topple', !!f.topple); $('#carry').style.setProperty('--lane', lane)
+  $('#tip').textContent = f.say; $('#served').textContent = `${f.served} served tonight`
+  if (f.served >= 5 && !cheered) { cheered = true; party($('#game')); play('fanfare') }
+}
+function drawRows(focus) {
+  const kept = fall.contains(document.activeElement)
+  fall.replaceChildren(...[2, 1, 0].flatMap(r => rows[r].map((t, l) => {
+    const img = new Image(); img.src = pic(t); img.alt = ''
+    if (r) { const far = document.createElement('span'); far.className = `far${r}`; far.append(img); return far }
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.lane = l; b.append(img)
+    b.setAttribute('aria-label', `Lane ${l + 1}: ${treats[t - 1]}`)
+    return b
+  })))
+  if (kept) $$('button', fall)[focus]?.focus({ preventScroll: true })
+}
+// A ring on whatever would be taken or would squash, once the picture has caught up.
+function ring() {
+  const top = stack[stack.length - 1], asked = t => seats.some(g => g.want === t), any = rows[0].some(asked), pick = rows[0].findIndex(any ? asked : t => t === top)
+  $$('button', fall).forEach((b, l) => b.classList.toggle('good', l === pick))
+}
+function step() {
+  const f = frames.shift(); show(f); if (f.sound) play(f.sound)
+  showing = frames.length ? setTimeout(step, f.took >= 0 ? 700 : BEAT) : 0
+  if (!frames.length) ring()
+}
+function take(l) {
+  if (frames.length) { clearTimeout(showing); show(frames.pop()); frames = [] }
+  const t = rows[0][l]; rows.shift(); rows.push(row()); lane = l
+  stack.push(t); snap({ add: true, sound: 'pop', say: `Caught ${treats[t - 1]}.` }); settle()
+  if (stack.length > TALL) { const say = 'Too tall. Nothing is lost.'; snap({ topple: true, sound: 'boing', say }); stack = []; snap({ say }) }
+  $('#heard').textContent = [...new Set(frames.map(f => f.say))].join(' ')
+  drawRows(l); step()
+}
+function start() {
+  clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = 0; lane = 1; cheered = false
+  for (let j = 0; j < 3; j++) seats.push(arrive())
+  rows = [row(), row(), row()]; snap({ say: 'Tap a treat. Shelly catches it.' }); drawRows(); step()
+  $('#heard').textContent = 'Tap a treat. Shelly catches it.'
+}
+fall.addEventListener('click', e => { const b = e.target.closest('button'); if (b) take(+b.dataset.lane) })
+fall.addEventListener('keydown', e => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = e.target.closest('button'); if (!way || !b) return
+  e.preventDefault(); $$('button', fall)[(+b.dataset.lane + way + 4) % 4].focus()
+})
+$('#again').addEventListener('click', () => { play('whoosh'); start() })
+for (let t = 1; t <= BEST; t++) new Image().src = pic(t)
+start()
+
+for (const back of $$('.postcard .back')) back.setAttribute('aria-hidden', true)
 for (const card of $$('.postcard')) card.addEventListener('click', () => {
-  const over = card.getAttribute('aria-pressed') !== 'true'; card.setAttribute('aria-pressed', over)
+  const over = card.getAttribute('aria-pressed') !== 'true'; card.setAttribute('aria-pressed', over); play('whoosh')
   $('.front', card).setAttribute('aria-hidden', over); $('.back', card).setAttribute('aria-hidden', !over)
 })
 
+// The lane: the game's own ten works, in its own order, each with the reason somebody gave for it.
+const works = [
+  ['lamps', 'Get the street lamps going', 'Miss Luna has been finding her own door by smell.'],
+  ['cobbles', 'Relay the cobbles', 'There is a hole outside number four with a name and a birthday.'],
+  ['flowers', 'Window boxes for everyone', 'The windows are all a little bare from outside.'],
+  ['bench', 'A bench that does not wobble', 'The old one threw the Captain into a hedge in March.'],
+  ['postbox', 'Bring back the postbox', 'It was taken away for a lick of paint. That was nine years ago.'],
+  ['bunting', 'Bunting, end to end', 'The Duchess wishes it known that she only mentioned it in passing.'],
+  ['tree', 'Lights in the old tree', 'Miss Luna thinks the tree looks lonely after ten.'],
+  ['fountain', 'Get the fountain running', 'It has been a very large bird bath for some time.'],
+  ['clock', 'Start the clock again', 'It stopped at ten past nine. Nobody remembers which day.'],
+  ['bandstand', 'Build the bandstand', 'There is a drawing of it in the café, under the till, in somebody’s best handwriting.'],
+]
+let built = 0
 $('#mend').addEventListener('click', e => {
-  const lit = $('#street .layer:last-child').classList.contains('in')
-  $$('#street .layer').slice(1).forEach((l, i) => { l.style.setProperty('--n', lit ? 0 : i * 1.6); l.classList.toggle('in', !lit) })
-  e.currentTarget.textContent = lit ? 'Light the lane' : 'Do it again'
+  const street = $('#street')
+  if (built === works.length) { party(street, 60); play('fanfare'); $('#why').textContent = 'Everybody came. Nobody wanted to leave quite yet.'; e.currentTarget.textContent = 'Throw another'; return }
+  if (street.offsetHeight + 280 < innerHeight) street.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
+  $(`[data-work="${works[built][0]}"]`, street).classList.add('in'); built++
+  $('#count').textContent = `${built} of ${works.length}`
+  if (built < works.length) { play('pop'); e.currentTarget.textContent = works[built][1]; $('#why').textContent = works[built][2] }
+  else { play('fanfare'); party(street, 60); e.currentTarget.textContent = 'Throw a party'; $('#why').textContent = 'The lane, put right. In the game it takes a little longer.' }
 })

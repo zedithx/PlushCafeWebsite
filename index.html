@@ -2,26 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PlushCafe: your real stuffed toys, awake</title>
 <meta name="description" content="Photograph a stuffed toy you love. It wakes up, runs a café at night and writes you postcards. Coming to iPhone and Android.">
 <meta name="theme-color" content="#AE452F">
+<meta property="og:type" content="website">
 <meta property="og:title" content="PlushCafe: your real stuffed toys, awake">
 <meta property="og:description" content="That bear on your shelf has been awake the whole time.">
+<meta property="og:url" content="https://plushcafe.vercel.app/">
+<meta property="og:image" content="https://plushcafe.vercel.app/art/share.jpg">
+<meta property="og:image:alt" content="Five stuffed toys in a small night café.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://plushcafe.vercel.app/art/share.jpg">
 <link rel="icon" href="art/icon.png">
 <link rel="apple-touch-icon" href="art/icon.png">
 <link rel="preload" href="fonts/Fraunces_900Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Nunito_800ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="art/cafe-base.webp" as="image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#yours">Skip the café</a>
+
+<header class="bar" id="bar">
+  <a class="brand" href="#top" aria-label="PlushCafe, back to the top"><img src="art/icon.png" width="40" height="40" alt=""><span>PlushCafe</span></a>
+  <nav aria-label="On this page">
+    <a href="#yours">Your toy</a>
+    <a href="#cafe">The café</a>
+    <a href="#post">Postcards</a>
+    <a href="#lane">The lane</a>
+  </nav>
+  <button class="sound" type="button" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3.5 9v6h4l5.5 4.5v-15L7.5 9z" fill="currentColor"/><path class="waves" d="M16.5 8.8a4.6 4.6 0 010 6.4M19 6.2a8.2 8.2 0 010 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16.8 9.6l4.8 4.8m0-4.8l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="sound-says">Sound off</span></button>
+  <a class="soon-pill" href="#soon">Opening soon</a>
+</header>
+
 <main>
   <section class="hero" aria-labelledby="top">
-    <p class="name">PlushCafe</p>
+    <svg class="lights" viewBox="0 0 1200 90" aria-hidden="true" focusable="false">
+      <path d="M0 6Q300 84 600 20Q900 84 1200 6" fill="none" stroke="#5B1F14" stroke-width="2.5"/>
+      <g>
+        <circle cx="90" cy="33" r="8"/><circle cx="210" cy="50" r="8"/><circle cx="330" cy="56" r="8"/><circle cx="450" cy="50" r="8"/><circle cx="558" cy="35" r="8"/>
+        <circle cx="660" cy="38" r="8"/><circle cx="780" cy="52" r="8"/><circle cx="900" cy="55" r="8"/><circle cx="1020" cy="47" r="8"/><circle cx="1128" cy="29" r="8"/>
+      </g>
+    </svg>
+    <p class="eyebrow">A night café, run by your own toys</p>
     <h1 id="top">Your toys are up past bedtime</h1>
     <p class="lede">Photograph a stuffed toy you love. It wakes up and gets a job in a café.</p>
     <div class="stage">
-      <p class="status" role="status"><span id="status">Psst. Tap somebody.</span></p>
+      <div class="status">
+        <p role="status"><span id="status">Psst. Tap somebody.</span></p>
+        <span class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <a class="go" id="go" href="#game" hidden>Take an order</a>
+      </div>
       <div class="room" id="room">
         <div class="scene" aria-hidden="true">
           <img class="layer" data-at="0" src="art/cafe-base.webp" width="1080" height="665" alt="">
@@ -44,104 +78,180 @@
         </div>
       </div>
       <div class="crew" id="crew">
-          <button class="toy" type="button" data-toy="duck" data-says="Is it midnight? I’ll open up." aria-label="Wake the duck">
-            <img src="art/duck-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
-          </button>
-          <button class="toy" type="button" data-toy="fox" data-says="I wasn’t asleep. I was guarding." aria-label="Wake the fox">
-            <img src="art/fox-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
-          </button>
-          <button class="toy" type="button" data-toy="penguin" data-says="My apron is already ironed." aria-label="Wake the penguin">
-            <img src="art/penguin-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
-          </button>
-          <button class="toy" type="button" data-toy="bunny" data-says="Five more minutes. Fine. Two." aria-label="Wake the bunny">
-            <img src="art/bunny-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
-          </button>
-          <button class="toy" type="button" data-toy="frog" data-says="Who ordered the flat white?" aria-label="Wake the frog">
-            <img src="art/frog-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
-          </button>
+        <button class="toy" type="button" data-toy="duck" data-says="Is it midnight? I’ll open up." aria-label="Wake the duck">
+          <img src="art/duck-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
+        </button>
+        <button class="toy" type="button" data-toy="fox" data-says="I wasn’t asleep. I was guarding." aria-label="Wake the fox">
+          <img src="art/fox-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
+        </button>
+        <button class="toy" type="button" data-toy="penguin" data-says="My apron is already ironed." aria-label="Wake the penguin">
+          <img src="art/penguin-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
+        </button>
+        <button class="toy" type="button" data-toy="bunny" data-says="Five more minutes. Fine. Two." aria-label="Wake the bunny">
+          <img src="art/bunny-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
+        </button>
+        <button class="toy" type="button" data-toy="frog" data-says="Who ordered the flat white?" aria-label="Wake the frog">
+          <img src="art/frog-sleepy.webp" width="360" height="420" alt=""><span class="zz" aria-hidden="true">z</span>
+        </button>
       </div>
     </div>
   </section>
 
   <section class="yours" id="yours" aria-labelledby="yours-h">
-    <div class="portrait"><button type="button" id="turtle" aria-label="Say hello to Shelly"><img src="art/turtle.webp" width="568" height="600" alt="A real stuffed turtle with a fried egg on its shell" loading="lazy"></button><p id="turtle-says" role="status">Meet Shelly. Shelly is real.</p></div>
-    <div class="words">
+    <div class="shoot" id="shoot">
+      <div class="photo">
+        <div class="wall" aria-hidden="true"></div>
+        <div class="sitter" id="sitter">
+          <button type="button" id="turtle" aria-label="Say hello to Shelly">
+            <img src="art/turtle.webp" width="568" height="600" alt="A real stuffed turtle with a fried egg on its shell">
+            <i class="lid" aria-hidden="true"></i><i class="lid" aria-hidden="true"></i>
+          </button>
+          <img class="worn" id="worn" src="art/hat-party.webp" alt="" hidden>
+        </div>
+        <div class="flash" aria-hidden="true"></div>
+      </div>
+      <p class="caption" role="status"><span id="shoot-says">This is Shelly. Shelly is real.</span></p>
+      <button class="press" type="button" id="snap"><img src="art/icon-camera.webp" width="128" height="128" alt="">Take the picture</button>
+      <div class="rail" id="rail" role="group" aria-label="Try a hat on Shelly" hidden>
+        <button type="button" data-hat="" aria-pressed="true" aria-label="No hat"><span aria-hidden="true">×</span></button>
+        <button type="button" data-hat="party" data-w="30" data-y="37" aria-pressed="false" aria-label="Party hat"><img src="art/hat-party.webp" width="208" height="248" alt=""></button>
+        <button type="button" data-hat="flower" data-w="46" data-y="35" aria-pressed="false" aria-label="Daisy crown"><img src="art/hat-flower.webp" width="344" height="168" alt=""></button>
+        <button type="button" data-hat="strawhat" data-w="56" data-y="33" aria-pressed="false" aria-label="Straw hat"><img src="art/hat-strawhat.webp" width="416" height="216" alt=""></button>
+        <button type="button" data-hat="tophat" data-w="40" data-y="35" aria-pressed="false" aria-label="Top hat"><img src="art/hat-tophat.webp" width="296" height="280" alt=""></button>
+        <button type="button" data-hat="chefhat" data-w="40" data-y="35" aria-pressed="false" aria-label="Chef’s hat"><img src="art/hat-chefhat.webp" width="288" height="272" alt=""></button>
+        <button type="button" data-hat="teapot" data-w="46" data-y="34" aria-pressed="false" aria-label="Teapot hat"><img src="art/hat-teapot.webp" width="344" height="280" alt=""></button>
+        <button type="button" data-hat="crown" data-w="38" data-y="36" aria-pressed="false" aria-label="Royal crown"><img src="art/hat-crown.webp" width="264" height="216" alt=""></button>
+      </div>
+    </div>
+    <div class="words" data-rise>
+      <p class="eyebrow">Your own toy comes first</p>
       <h2 id="yours-h">Not a toy like yours. Yours.</h2>
       <p>The bear with one eye. The turtle with an egg on its back. Take one picture and it moves in, exactly as loved as it is.</p>
-      <p>The photo stays on your phone unless you move to a new one.</p>
+      <ol class="steps" id="steps">
+        <li class="on">Photographed</li>
+        <li>Cut out</li>
+        <li>Awake</li>
+      </ol>
+      <p class="small">Your photos stay on your phone unless you move to a new one. Friends see only the cut-out toy.</p>
     </div>
   </section>
 
-  <section class="night" aria-labelledby="night-h">
-    <div class="words">
+  <section class="night" id="cafe" aria-labelledby="night-h">
+    <div class="words" data-rise>
+      <p class="eyebrow">The night café</p>
       <h2 id="night-h">Somebody left this café in a hurry</h2>
-      <p>Match beans into flat whites and buttons into tailored coats. Serve the neighbours. Put the place back together, one lamp at a time.</p>
-      <p>You will find out who left. And who ordered “one tea, no hurry”.</p>
+      <p>They left one order on the spike, and a tray. Your toy carries it now: catch what falls, stack it high, serve the neighbours.</p>
+      <p class="try">Have a go.</p>
     </div>
-    <div class="phones">
-      <img src="art/screen-cafe.webp" width="640" height="1391" alt="The café in the game: guests waiting above a board of coffee, cakes and flowers" loading="lazy">
-      <img src="art/screen-dress.webp" width="640" height="1391" alt="A stuffed rhino trying on a party hat" loading="lazy">
+    <div class="game" id="game" data-rise>
+      <ul class="seats" id="seats" aria-label="Guests, and what each one wants"></ul>
+      <div class="fall" id="fall" role="group" aria-label="Treats coming down in four lanes. The bottom row is yours to catch."></div>
+      <div class="carry" id="carry">
+        <div class="me"><ol class="tower" id="tower" aria-label="Your tower, from the bottom up"></ol><span class="tray"></span><img src="art/turtle.webp" width="568" height="600" alt="Shelly, carrying the tray"></div>
+      </div>
+      <p class="tip" aria-hidden="true"><span id="tip">Tap a treat. Shelly catches it.</span></p>
+      <p class="sr" role="status" id="heard"></p>
+      <p class="tally"><img src="art/icon-star.webp" width="128" height="128" alt=""><span id="served">0 served tonight</span><button type="button" id="again">Start again</button></p>
     </div>
   </section>
 
-  <section class="post" aria-labelledby="post-h">
-    <h2 id="post-h">They travel. They write home.</h2>
-    <p class="lede">Turn one over.</p>
+  <section class="post" id="post" aria-labelledby="post-h">
+    <div data-rise>
+      <p class="eyebrow">Outings</p>
+      <h2 id="post-h">They travel. They write home.</h2>
+      <p class="lede">Nine places. Turn one over.</p>
+    </div>
     <ul class="cards">
-        <li><button class="postcard" type="button" aria-pressed="false">
-          <span class="face front"><img src="art/place-seaside.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/bunny-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The seaside</span></span>
-          <span class="face back" aria-hidden="true"><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>A seagull took the chips. I let it. It had a look.</q><span class="off">I waved at someone. They waved back.</span></span>
-        </button></li>
-        <li><button class="postcard" type="button" aria-pressed="false">
-          <span class="face front"><img src="art/place-museum.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/fox-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The museum</span></span>
-          <span class="face back" aria-hidden="true"><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>Stood in front of the modern one until it made sense. It was the radiator.</q><span class="off">I left a generous review.</span></span>
-        </button></li>
-        <li><button class="postcard" type="button" aria-pressed="false">
-          <span class="face front"><img src="art/place-train.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/duck-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The slow train</span></span>
-          <span class="face back" aria-hidden="true"><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>Counted cows until I lost count of which were sheep.</q><span class="off">Back soon. After a nap. Two naps.</span></span>
-        </button></li>
-        <li><button class="postcard" type="button" aria-pressed="false">
-          <span class="face front"><img src="art/place-onsen.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/frog-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The hot spring</span></span>
-          <span class="face back" aria-hidden="true"><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>There was a monkey in the next pool. Neither of us mentioned it.</q><span class="off">Do not check the receipts.</span></span>
-        </button></li>
+      <li data-rise><button class="postcard" type="button" aria-pressed="false">
+        <span class="face front"><img src="art/place-seaside.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/bunny-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The seaside</span></span>
+        <span class="face back"><span class="stamp"><img src="art/place-seaside.webp" width="800" height="534" alt="" loading="lazy"></span><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>A seagull took the chips. I let it. It had a look.</q><span class="off">The bunny · Stamp: Salt in the seams</span></span>
+      </button></li>
+      <li data-rise><button class="postcard" type="button" aria-pressed="false">
+        <span class="face front"><img src="art/place-museum.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/fox-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The museum</span></span>
+        <span class="face back"><span class="stamp"><img src="art/place-museum.webp" width="800" height="534" alt="" loading="lazy"></span><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>Stood in front of the modern one until it made sense. It was the radiator.</q><span class="off">The fox · Stamp: Patron of the arts</span></span>
+      </button></li>
+      <li data-rise><button class="postcard" type="button" aria-pressed="false">
+        <span class="face front"><img src="art/place-train.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/duck-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The slow train</span></span>
+        <span class="face back"><span class="stamp"><img src="art/place-train.webp" width="800" height="534" alt="" loading="lazy"></span><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>Counted cows until I lost count of which were sheep.</q><span class="off">The duck · Stamp: Window seat</span></span>
+      </button></li>
+      <li data-rise><button class="postcard" type="button" aria-pressed="false">
+        <span class="face front"><img src="art/place-onsen.webp" width="800" height="534" alt="" loading="lazy"><img class="sender" src="art/frog-happy.webp" width="360" height="420" alt="" loading="lazy"><span class="where">The hot spring</span></span>
+        <span class="face back"><span class="stamp"><img src="art/place-onsen.webp" width="800" height="534" alt="" loading="lazy"></span><img class="mark" src="art/postmark.webp" width="704" height="336" alt="" loading="lazy"><q>There was a monkey in the next pool. Neither of us mentioned it.</q><span class="off">The frog · Stamp: Fully soaked</span></span>
+      </button></li>
     </ul>
   </section>
 
-  <section class="lane" aria-labelledby="lane-h">
-    <h2 id="lane-h">Then fix the whole street</h2>
-    <p class="lede">The clock stopped at ten past nine. Nobody remembers which day.</p>
-    <div class="street" id="street" aria-hidden="true">
-        <img class="layer" src="art/lane-base.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-cobbles.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-clock.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-flowers.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-lamps.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-bunting.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-tree.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-bench.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-postbox.webp" width="1080" height="570" alt="" loading="lazy">
-        <img class="layer" src="art/lane-fountain.webp" width="1080" height="570" alt="" loading="lazy">
+  <section class="lane" id="lane" aria-labelledby="lane-h">
+    <div data-rise>
+      <p class="eyebrow">The lane</p>
+      <h2 id="lane-h">Then fix the whole street</h2>
+      <p class="lede">Ten works, one neighbour at a time.</p>
     </div>
-    <button class="press" type="button" id="mend">Light the lane</button>
+    <div class="street" id="street" aria-hidden="true" data-rise>
+      <img class="layer" src="art/lane-base.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="cobbles" src="art/lane-cobbles.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="clock" src="art/lane-clock.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="bandstand" src="art/lane-bandstand.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="flowers" src="art/lane-flowers.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="lamps" src="art/lane-lamps.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="bunting" src="art/lane-bunting.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="tree" src="art/lane-tree.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="bench" src="art/lane-bench.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="postbox" src="art/lane-postbox.webp" width="1080" height="570" alt="" loading="lazy">
+      <img class="layer" data-work="fountain" src="art/lane-fountain.webp" width="1080" height="570" alt="" loading="lazy">
+    </div>
+    <div class="works">
+      <p class="count" id="count">0 of 10</p>
+      <p class="why" role="status"><span id="why">Miss Luna has been finding her own door by smell.</span></p>
+      <button class="press" type="button" id="mend">Get the street lamps going</button>
+    </div>
+  </section>
+
+  <section class="more" aria-labelledby="more-h">
+    <div data-rise>
+      <p class="eyebrow">And when the café is shut</p>
+      <h2 id="more-h">A whole palace to come home to</h2>
+    </div>
+    <div class="phones" data-rise>
+      <img src="art/screen-home.webp" width="640" height="1391" alt="Home in the game: a turtle, a rhino, a fox and a bear in a room at night" loading="lazy">
+      <img src="art/screen-play.webp" width="640" height="1387" alt="The café game: treats coming down four lanes, a bear catching them in a tower, and a guest who wants a croissant" loading="lazy">
+      <img src="art/screen-dress.webp" width="640" height="1391" alt="A stuffed rhino trying on a party hat" loading="lazy">
+    </div>
+    <ul class="bits">
+      <li data-rise><img src="art/icon-nap.webp" width="128" height="128" alt="" loading="lazy"><h3>A game before bed</h3><p>Card pairs, hide and seek and “Who is it?”, played with your own toys.</p></li>
+      <li data-rise><img src="art/icon-camera.webp" width="128" height="128" alt="" loading="lazy"><h3>Keep the real one close</h3><p>Once a week your toy asks for a photo of the real one. Loved long enough, it becomes Real.</p></li>
+      <li data-rise><img src="art/icon-house.webp" width="128" height="128" alt="" loading="lazy"><h3>Make it yours</h3><p>Hats, glasses and scarves that fit your toy. Four rooms and twenty makeovers.</p></li>
+      <li data-rise><img src="art/icon-friends.webp" width="128" height="128" alt="" loading="lazy"><h3>Bring friends</h3><p>Visit each other’s palaces, post parcels and swap spares.</p></li>
+    </ul>
   </section>
 
   <section class="kind" aria-labelledby="kind-h">
-    <h2 id="kind-h">It will never tell you off</h2>
+    <h2 id="kind-h" data-rise>It will never tell you off</h2>
     <ul>
-      <li><strong>No adverts.</strong> Not one.</li>
-      <li><strong>No streaks to lose.</strong> Come back when you like.</li>
-      <li><strong>No sad toys.</strong> They never get ill, and they never get cross.</li>
+      <li data-rise><strong>No adverts.</strong> Not one.</li>
+      <li data-rise><strong>No streaks to lose.</strong> Come back when you like.</li>
+      <li data-rise><strong>No sad toys.</strong> They never get ill, and they never get cross.</li>
     </ul>
   </section>
 
-  <section class="soon" aria-labelledby="soon-h">
-    <img src="art/fox-happy.webp" width="360" height="420" alt="" loading="lazy">
-    <h2 id="soon-h">Opening soon on iPhone and Android</h2>
+  <section class="soon" id="soon" aria-labelledby="soon-h">
+    <div class="queue" aria-hidden="true">
+      <img src="art/duck-happy.webp" width="360" height="420" alt="" loading="lazy">
+      <img src="art/penguin-happy.webp" width="360" height="420" alt="" loading="lazy">
+      <img src="art/fox-happy.webp" width="360" height="420" alt="" loading="lazy">
+      <img src="art/bunny-happy.webp" width="360" height="420" alt="" loading="lazy">
+      <img src="art/frog-happy.webp" width="360" height="420" alt="" loading="lazy">
+    </div>
+    <h2 id="soon-h">Opening soon</h2>
     <p>Go and tell the one on your shelf.</p>
+    <p class="stores">Soon on iPhone and Android</p>
   </section>
 </main>
+
 <footer>
+  <a class="brand" href="#top" aria-label="PlushCafe, back to the top"><img src="art/icon.png" width="40" height="40" alt="" loading="lazy"><span>PlushCafe</span></a>
   <p>PlushCafe is free to play. It has optional purchases for adults, including random items, and every chance is shown before you spend.</p>
+  <p class="fine">© 2026 PlushCafe. This page keeps nothing, counts nothing and sends nothing.</p>
 </footer>
 <script src="site.js"></script>
 </body>
