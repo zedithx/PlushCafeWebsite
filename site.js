@@ -1,19 +1,30 @@
-// Wake the toys, cut one out, run the counter, turn the postcards, mend the lane. Nothing is kept, counted or sent anywhere.
+// Wake the toys, cut one out, carry the tray, turn the postcards, mend the lane. Nothing is kept, counted or sent anywhere.
 const $ = (q, from = document) => from.querySelector(q), $$ = (q, from = document) => [...from.querySelectorAll(q)]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 document.documentElement.classList.add('js')
 
 // Sound is off until somebody asks for it.
-let loud = false
-const clips = {}
+let loud = false, desk
+const clips = {}, names = ['pop', 'boing', 'chime', 'coin', 'tap', 'fanfare', 'squeak', 'whoosh']
+// One audio desk, opened by the press that asks for sound, so later sounds are allowed on phones too.
+const fetchClip = name => clips[name] ||= fetch(`sfx/${name}.mp3`).then(r => r.arrayBuffer())
+  .then(b => new Promise((ok, no) => desk.decodeAudioData(b, ok, no))).catch(() => { delete clips[name]; return null })
 function play(name) {
-  if (!loud) return
-  const a = clips[name] ||= new Audio(`sfx/${name}.mp3`)
-  a.currentTime = 0; a.volume = .45; a.play().catch(() => {})
+  if (!loud || !desk) return
+  if (desk.state !== 'running') desk.resume()
+  fetchClip(name).then(clip => {
+    if (!clip || !loud) return
+    const from = desk.createBufferSource(), level = desk.createGain()
+    level.gain.value = .45; from.buffer = clip; from.connect(level); level.connect(desk.destination); from.start()
+  })
 }
 $('#sound').addEventListener('click', e => {
   loud = !loud; e.currentTarget.setAttribute('aria-pressed', loud)
-  $('#sound-says').textContent = loud ? 'Sound on' : 'Sound off'; play('chime')
+  $('#sound-says').textContent = loud ? 'Sound on' : 'Sound off'
+  if (!loud) return void desk?.suspend()
+  const Desk = window.AudioContext || window.webkitAudioContext
+  if (!Desk) return
+  desk ||= new Desk(); desk.resume(); names.forEach(fetchClip); play('chime')
 })
 
 const bar = $('#bar'), solid = () => bar.classList.toggle('solid', scrollY > 40)
@@ -50,7 +61,7 @@ for (const toy of $$('.toy')) {
     hop(toy)
     if (toy.classList.contains('awake')) {
       const words = again[name][taps++ % 2]; img.src = `art/${name}-happy.webp`; speak(toy, words); $('#status').textContent = words; play('squeak')
-      setTimeout(() => { img.src = `art/${name}-open.webp` }, 1400); return
+      setTimeout(() => { if (up < 5) img.src = `art/${name}-open.webp` }, 1400); return
     }
     toy.classList.add('awake'); toy.setAttribute('aria-label', `Talk to the ${name}`); img.src = `art/${name}-open.webp`; speak(toy, toy.dataset.says)
     up++; $('.dust').classList.add('gone'); $$('#pips i')[up - 1].classList.add('on'); $('#room').style.setProperty('--up', up)
@@ -83,105 +94,106 @@ for (const b of $$('#rail button')) b.addEventListener('click', () => {
   hop(sitter); play('pop')
 })
 
-// The counter: a small piece of the real board. Tap a maker, put two alike together, serve what is asked for.
-const chains = { coffee: ['Coffee beans', 'Espresso', 'Flat white', 'Iced latte'], bake: ['Good butter', 'Cookie', 'Croissant', 'Doughnut'] }
-const asked = { coffee: ['coffee beans', 'an espresso', 'a flat white', 'an iced latte'], bake: ['good butter', 'a cookie', 'a croissant', 'a doughnut'] }
-const makers = { coffee: 'espresso machine', bake: 'oven' }
-const guests = ['fox', 'bunny', 'penguin', 'frog', 'duck'], opening = [['coffee', 2], ['bake', 2], ['coffee', 3], ['bake', 3], ['bake', 4]]
-const thanks = ['“Lovely. I’ll tell everyone.”', '“Keep the change. It is a button.”', '“No hurry,” it says, and means it.']
-const board = $('#board'), serveBtn = $('#serve'), TOP = 4
-const ready = on => serveBtn.setAttribute('aria-disabled', !on)
-let cells, order, served = 0, turn = 0, picked = null, busy = false, drag = null
+// The café's game, Top Heavy, in small: rows of treats come down, the toy catches one on its head, two alike squash into the next, and guests help themselves.
+const treats = ['coffee beans', 'an espresso', 'a flat white', 'an iced latte', 'a matcha', 'a hot chocolate'], the = t => 'the ' + treats[t - 1].replace(/^an? /, '')
+const guests = ['fox', 'bunny', 'penguin', 'frog', 'duck'], firstRows = [[1, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2]], firstWants = [2, 3, 3, 4, 4]
+const BEST = 6, TALL = 5, BEAT = 340, fall = $('#fall'), tower = $('#tower'), pic = t => `art/item-coffee${t}.webp`
+let stack, rows, seats, served, sent, made, lane, frames = [], showing, cheered
 
-const wanted = x => x && x.c === order.c && x.n === order.n
-const pair = () => cells.some((a, i) => a?.c && a.n < TOP && cells.some((b, j) => j > i && b?.c === a.c && b.n === a.n))
-function hint() {
-  if (busy) return
-  const got = cells.some(wanted), twins = pair()
-  ready(got)
-  board.dataset.hint = got || twins ? '' : order.c
-  $('#tip').textContent = got ? 'That’s the one. Serve it.' : twins ? 'Put two alike together.' : cells.includes(null) ? `Tap the ${makers[order.c]}.` : 'Full up. Clear the counter.'
+function row() {
+  const n = made++; if (firstRows[n]) return [...firstRows[n]]
+  const r = Array.from({ length: 4 }, () => { const x = Math.random() * 10; return x < 3.6 ? 1 : x < 7.2 ? 2 : x < 9.4 ? 3 : 4 })
+  if (r.every(t => t === r[0])) r[Math.floor(Math.random() * 4)] = r[0] % 4 + 1
+  return r
 }
-function draw(fx, focus) {
-  const kept = board.contains(document.activeElement)
-  board.replaceChildren(...cells.map((x, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i
-    if (!x) { b.className = 'spot'; b.setAttribute('aria-label', picked === null ? 'Empty square' : 'Put it here') }
-    else {
-      const img = new Image(); img.alt = ''; img.draggable = false
-      if (x.make) { b.className = 'gen'; b.dataset.make = x.make; img.src = `art/gen-${x.make}.webp`; b.setAttribute('aria-label', `The ${makers[x.make]}. Makes ${asked[x.make][0]}.`) }
-      else { b.className = 'item'; img.src = `art/item-${x.c}${x.n}.webp`; b.setAttribute('aria-label', chains[x.c][x.n - 1]); b.setAttribute('aria-pressed', picked === i) }
-      b.append(img)
-    }
-    if (fx?.i === i) b.classList.add(fx.kind)
-    const cell = document.createElement('div'); cell.className = 'cell'; cell.append(b); return cell
+function arrive(seat) {
+  const n = sent++, free = guests.filter(g => !seats.some(s => s.who === g))
+  const fresh = [3, 3, 4, 4, 5].filter(t => !seats.some((s, k) => k !== seat && s.want === t))   // no two after the same thing, when it can be helped
+  return { who: free[n % free.length], want: firstWants[n] || fresh[Math.floor(Math.random() * fresh.length)] || 4 }
+}
+// Every change is kept as a picture of the moment, and they are shown one beat apart, so it can be seen who did what.
+const snap = fx => frames.push({ stack: [...stack], seats: seats.map(g => ({ ...g })), served, ...fx })
+function hand(seat, at, say) {
+  const g = seats[seat], grows = at > 0 && stack[at - 1] < BEST
+  if (at >= 0) stack.splice(at, 1)
+  if (grows) stack[at - 1]++
+  served++; seats[seat] = arrive(seat)
+  snap({ seat, grew: grows ? at - 1 : -1, sound: 'coin', say: say || `The ${g.who} takes ${the(g.want)}.${grows ? ' The one below grows.' : ''}` })
+}
+function settle() {
+  for (;;) {
+    let at = -1, seat = -1
+    for (let i = stack.length - 1; i >= 0 && at < 0; i--) { seat = seats.findIndex(g => g.want === stack[i]); if (seat >= 0) at = i }
+    if (at >= 0) { hand(seat, at); continue }
+    let i = stack.length - 1; while (i > 0 && stack[i] !== stack[i - 1]) i--
+    if (i > 0) { const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t; snap({ squash: i - 1, sound: 'chime', say: `Two alike squash into ${treats[t - 1]}.` }); continue }
+    at = stack.indexOf(BEST); if (at < 0) return
+    // The biggest treat is shared by everybody waiting.
+    stack.splice(at, 1); seats.forEach((g, j) => hand(j, -1, 'Hot chocolate for everybody.')); frames[frames.length - 1].sound = 'fanfare'
+  }
+}
+function show(f) {
+  $('#seats').replaceChildren(...f.seats.map((g, j) => {
+    const li = document.createElement('li'), who = new Image(), want = new Image(), words = document.createElement('span')
+    who.src = `art/${g.who}-open.webp`; want.src = pic(g.want); who.alt = want.alt = ''; want.className = 'want'
+    words.className = 'sr'; words.textContent = `The ${g.who} wants ${treats[g.want - 1]}.`
+    li.append(who, want, words); if (f.seat === j) li.className = 'new'
+    return li
   }))
-  if (kept && focus !== undefined) $$('button', board)[focus]?.focus({ preventScroll: true })
-  hint()
+  tower.replaceChildren(...f.stack.map((t, i) => {
+    const li = document.createElement('li'), img = new Image(); img.src = pic(t); img.alt = treats[t - 1]; li.append(img)
+    if (f.add && i === f.stack.length - 1) li.className = 'drop'
+    if (f.squash === i || f.grew === i) li.className = 'merge'
+    return li
+  }))
+  tower.classList.toggle('topple', !!f.topple); $('#carry').style.setProperty('--lane', lane)
+  $('#tip').textContent = f.say; $('#served').textContent = `${f.served} served tonight`
+  if (f.served >= 5 && !cheered) { cheered = true; party($('#game')); $('#tip').textContent = 'Five served. Shelly has the job.' }
 }
-function ask() {
-  const [c, n] = opening[turn] || [Math.random() < .5 ? 'coffee' : 'bake', 2 + Math.floor(Math.random() * 3)]
-  order = { c, n, guest: guests[turn++ % guests.length] }
-  $('#guest').src = `art/${order.guest}-open.webp`; $('#who').textContent = `For the ${order.guest}`
-  $('#what').textContent = asked[c][n - 1]; $('#want').src = `art/item-${c}${n}.webp`
+function drawRows(focus) {
+  const kept = fall.contains(document.activeElement)
+  fall.replaceChildren(...[2, 1, 0].flatMap(r => rows[r].map((t, l) => {
+    const img = new Image(); img.src = pic(t); img.alt = ''
+    if (r) { const far = document.createElement('span'); far.className = `far${r}`; far.append(img); return far }
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.lane = l; b.append(img)
+    b.setAttribute('aria-label', `Lane ${l + 1}: ${treats[t - 1]}`)
+    return b
+  })))
+  if (kept) $$('button', fall)[focus]?.focus({ preventScroll: true })
 }
-function clear() { cells = Array(16).fill(null); cells[5] = { make: 'coffee' }; cells[10] = { make: 'bake' }
-  for (const [i, c, n] of [[1, 'coffee', 1], [8, 'coffee', 1], [3, 'bake', 1], [14, 'bake', 1], [12, 'bake', 3], [7, 'coffee', 1]]) cells[i] = { c, n }
-  picked = null; draw()
+// A ring on whatever would be taken or would squash, once the picture has caught up.
+function ring() {
+  const top = stack[stack.length - 1], asked = t => seats.some(g => g.want === t), any = rows[0].some(asked)
+  $$('button', fall).forEach((b, l) => b.classList.toggle('good', any ? asked(rows[0][l]) : rows[0][l] === top))
 }
-function make(i) {
-  const c = cells[i].make, far = j => Math.hypot(j % 4 - i % 4, (j >> 2) - (i >> 2))
-  const free = cells.flatMap((x, j) => x ? [] : [j]).sort((a, b) => far(a) - far(b) || a - b)
-  picked = null
-  if (!free.length) { play('tap'); return draw({ i, kind: 'nope' }, i) }
-  cells[free[0]] = { c, n: 1 }; play('pop'); draw({ i: free[0], kind: 'pop' }, i)
+function step() {
+  const f = frames.shift(); show(f); if (f.sound) play(f.sound)
+  showing = frames.length ? setTimeout(step, BEAT) : 0
+  if (!frames.length) ring()
 }
-function move(a, b) {
-  const A = cells[a], B = cells[b]; picked = null
-  if (a === b || !A) return draw()
-  if (!B) { cells[b] = A; cells[a] = null; play('tap'); return draw({ i: b, kind: 'pop' }, b) }
-  if (B.c === A.c && B.n === A.n && A.n < TOP) { cells[b] = { c: A.c, n: A.n + 1 }; cells[a] = null; play('chime'); return draw({ i: b, kind: 'merge' }, b) }
-  play('tap'); draw({ i: b, kind: 'nope' }, a)
+function take(l) {
+  if (frames.length) { clearTimeout(showing); show(frames.pop()); frames = [] }
+  const t = rows[0][l]; rows.shift(); rows.push(row()); lane = l
+  stack.push(t); snap({ add: true, sound: 'pop', say: `Caught ${treats[t - 1]}.` }); settle()
+  if (stack.length > TALL) { const say = 'Too tall. Over it goes. Nothing is lost.'; snap({ topple: true, sound: 'boing', say }); stack = []; snap({ say }) }
+  $('#heard').textContent = [...new Set(frames.map(f => f.say))].join(' ')
+  drawRows(l); step()
 }
-function serve(i) {
-  if (busy || i < 0 || !wanted(cells[i])) return
-  cells[i] = null; picked = null; served++; busy = true; play('coin')
-  $('#guest').src = `art/${order.guest}-happy.webp`; hop($('#guest')); ready(false); board.dataset.hint = ''
-  $('#served').textContent = `${served} served tonight`; $('#tip').textContent = thanks[(served - 1) % thanks.length]; draw()
-  setTimeout(() => { busy = false; ask(); hint() }, 1500)
+function start() {
+  clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = 0; lane = 1; cheered = false
+  for (let j = 0; j < 3; j++) seats.push(arrive())
+  rows = [row(), row(), row()]; snap({ say: 'Tap a treat. Shelly catches it.' }); drawRows(); step()
 }
-board.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return
-  const i = +b.dataset.i, x = cells[i]
-  if (x?.make) return make(i)
-  if (picked !== null && picked !== i) return move(picked, i)
-  if (x) { picked = picked === i ? null : i; play('tap'); draw(null, i) }
+fall.addEventListener('click', e => { const b = e.target.closest('button'); if (b) take(+b.dataset.lane) })
+fall.addEventListener('keydown', e => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = e.target.closest('button'); if (!way || !b) return
+  e.preventDefault(); $$('button', fall)[(+b.dataset.lane + way + 4) % 4].focus()
 })
-board.addEventListener('pointerdown', e => {
-  const p = e.target.closest('.item'); if (drag || !p || e.button) return
-  drag = { p, i: +p.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }
-})
-addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y
-  if (!drag.moved && Math.hypot(dx, dy) < 8) return
-  drag.moved = true; drag.p.classList.add('held'); drag.p.style.transform = `translate(${dx}px,${dy}px) scale(1.18)`
-})
-function drop(e) {
-  if (!drag || e.pointerId !== drag.id) return
-  const d = drag; drag = null; if (!d.moved) return
-  const under = e.type === 'pointerup' && document.elementFromPoint(e.clientX, e.clientY)
-  const square = under && under.closest('#board button')
-  if (busy) draw()
-  else if (under && under.closest('#ticket')) wanted(cells[d.i]) ? serve(d.i) : draw({ i: d.i, kind: 'nope' })
-  else if (square) move(d.i, +square.dataset.i)
-  else draw()
-}
-addEventListener('pointerup', drop); addEventListener('pointercancel', drop)
-$('#serve').addEventListener('click', () => serve(cells.findIndex(wanted)))
-$('#again').addEventListener('click', () => { play('whoosh'); clear() })
-ask(); clear()
+$('#again').addEventListener('click', () => { play('whoosh'); start() })
+for (let t = 1; t <= BEST; t++) new Image().src = pic(t)
+start()
 
+for (const back of $$('.postcard .back')) back.setAttribute('aria-hidden', true)
 for (const card of $$('.postcard')) card.addEventListener('click', () => {
   const over = card.getAttribute('aria-pressed') !== 'true'; card.setAttribute('aria-pressed', over); play('whoosh')
   $('.front', card).setAttribute('aria-hidden', over); $('.back', card).setAttribute('aria-hidden', !over)
@@ -204,6 +216,7 @@ let built = 0
 $('#mend').addEventListener('click', e => {
   const street = $('#street')
   if (built === works.length) { party(street, 60); play('fanfare'); $('#why').textContent = 'Everybody came. Nobody wanted to leave quite yet.'; e.currentTarget.textContent = 'Throw another'; return }
+  if (street.offsetHeight + 280 < innerHeight) street.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
   $(`[data-work="${works[built][0]}"]`, street).classList.add('in'); built++
   $('#count').textContent = `${built} of ${works.length}`
   if (built < works.length) { play('pop'); e.currentTarget.textContent = works[built][1]; $('#why').textContent = works[built][2] }

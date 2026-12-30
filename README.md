@@ -12,7 +12,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 |---|---|
 | The café (top) | Wake five toys. Each one puts part of the room right, as the story does |
 | Your toy | Take Shelly's picture: photographed, cut out, awake. Then try hats on |
-| The counter | A small piece of the real board. Tap a maker, drag two alike together, serve the order. Orders never run out |
+| The tray | A small piece of Top Heavy, the café’s game. Tap a treat in the bottom row and Shelly catches it; two alike squash, guests take what they asked for, too tall a tower topples and nothing is lost. Rows wait for a tap here; in the game they fall. Orders never run out |
 | Postcards | Turn four over |
 | The lane | The game's ten works in its own order, then a party |
 
@@ -25,4 +25,4 @@ Every interaction works by tap, by mouse and by keyboard, and holds still when t
 - The page never asks for anything and keeps nothing, not even the sound choice.
 
 ## Before it goes online
-A web address, a picture and full address for link previews (`og:image`), links to the privacy and support pages, and the two store links in place of "Soon on" when they exist.
+A web address, the full address in front of `art/share.jpg` in `og:image` (link previews need it whole), links to the privacy and support pages, and the two store links in place of "Soon on" when they exist.
