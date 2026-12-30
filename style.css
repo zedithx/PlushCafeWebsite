@@ -187,8 +187,12 @@ section:not(.hero){position:relative;padding:var(--gap) var(--edge)}
 @keyframes drop{from{transform:translateY(-110px);opacity:.4}}
 @keyframes topple{to{transform:rotate(75deg) translateY(20%);opacity:0}}
 .tip{text-align:center;font-weight:800;color:var(--deep);min-height:1.6em;margin:.75rem 0 .2rem}
-.ladder{display:flex;align-items:center;justify-content:center;gap:3px;width:fit-content;margin:.5rem auto .3rem;padding:4px 12px;border-radius:99px;background:var(--lanec);color:var(--soft);font-weight:800}
-.ladder img{width:26px;height:auto}.ladder i{font-style:normal}
+.ladder{margin:.6rem 0 .5rem;padding:8px 10px 10px;border-radius:18px;background:var(--lanec);text-align:center}
+.ladder p{font-weight:800;font-size:.92rem;color:var(--deep);margin-bottom:6px}
+.ladder div{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-weight:800}
+.ladder img{width:clamp(30px,11.5%,42px);height:auto;padding:3px;border-radius:50%;transition:background .2s,box-shadow .2s}
+.ladder img.asked{background:var(--paper);box-shadow:0 0 0 3px var(--berry)}
+.ladder i{font-style:normal}
 .tally{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:.95rem;color:var(--soft);flex-wrap:wrap}
 .tally img{width:22px}
 .tally button{margin-left:.8em;font-weight:800;color:var(--deep);text-decoration:underline;text-underline-offset:3px;padding:.75em .2em;white-space:nowrap}

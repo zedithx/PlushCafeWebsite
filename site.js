@@ -147,6 +147,7 @@ function show(f) {
     return li
   }))
   tower.classList.toggle('topple', !!f.topple); $('#carry').style.setProperty('--lane', lane)
+  $$('#ladder img').forEach((img, t) => img.classList.toggle('asked', f.seats.some(g => g.want === t + 1)))
   $('#tip').textContent = f.say; $('#served').textContent = `${f.served} served tonight`
   if (f.served >= 5 && !cheered) { cheered = true; party($('#game')); play('fanfare') }
 }
