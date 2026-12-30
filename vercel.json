@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "plushcafe.vercel.app" }], "destination": "https://plushcafe.app/:path*", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}
