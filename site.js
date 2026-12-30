@@ -102,22 +102,23 @@ let stack, rows, seats, served, sent, made, lane, frames = [], showing, cheered
 
 function row() {
   const n = made++; if (firstRows[n]) return [...firstRows[n]]
-  const r = Array.from({ length: 4 }, () => { const x = Math.random() * 10; return x < 3.6 ? 1 : x < 7.2 ? 2 : x < 9.4 ? 3 : 4 })
+  const r = Array.from({ length: 4 }, () => { const x = Math.random() * 10; return x < 3.3 ? 1 : x < 6.6 ? 2 : x < 8.8 ? 3 : 4 })
   if (r.every(t => t === r[0])) r[Math.floor(Math.random() * 4)] = r[0] % 4 + 1
   return r
 }
 function arrive(seat) {
   const n = sent++, free = guests.filter(g => !seats.some(s => s.who === g))
-  const fresh = [3, 3, 4, 4, 5].filter(t => !seats.some((s, k) => k !== seat && s.want === t))   // no two after the same thing, when it can be helped
-  return { who: free[n % free.length], want: firstWants[n] || fresh[Math.floor(Math.random() * fresh.length)] || 4 }
+  // Only what the tower can really make, and never all three after the same thing.
+  const others = seats.filter((s, k) => k !== seat).map(s => s.want), fresh = [2, 3, 3, 4, 4].filter(t => !(others[0] === t && others[1] === t))
+  return { who: free[n % free.length], want: firstWants[n] || fresh[Math.floor(Math.random() * fresh.length)] }
 }
 // Every change is kept as a picture of the moment, and they are shown one beat apart, so it can be seen who did what.
 const snap = fx => frames.push({ stack: [...stack], seats: seats.map(g => ({ ...g })), served, ...fx })
-function hand(seat, at, say) {
+function hand(seat, at) {
   const g = seats[seat], grows = at > 0 && stack[at - 1] < BEST
   if (at >= 0) stack.splice(at, 1)
   if (grows) stack[at - 1]++
-  served++; say = say || `The ${g.who} takes ${the(g.want)}.`
+  served++; const say = served === 5 ? 'Five served. Shelly has the job.' : `The ${g.who} takes ${the(g.want)}.`
   snap({ took: seat, grew: grows ? at - 1 : -1, sound: 'coin', say })
   seats[seat] = arrive(seat); snap({ seat, say })
 }
@@ -127,10 +128,8 @@ function settle() {
     for (let i = stack.length - 1; i >= 0 && at < 0; i--) { seat = seats.findIndex(g => g.want === stack[i]); if (seat >= 0) at = i }
     if (at >= 0) { hand(seat, at); continue }
     let i = stack.length - 1; while (i > 0 && stack[i] !== stack[i - 1]) i--
-    if (i > 0) { const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t; snap({ squash: i - 1, sound: 'chime', say: `Two alike squash into ${treats[t - 1]}.` }); continue }
-    at = stack.indexOf(BEST); if (at < 0) return
-    // The biggest treat is shared by everybody waiting.
-    stack.splice(at, 1); seats.forEach((g, j) => hand(j, -1, 'Cake for everybody.')); frames[frames.length - 2].sound = 'fanfare'
+    if (i <= 0) return
+    const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t; snap({ squash: i - 1, sound: 'chime', say: `Two squash into ${treats[t - 1]}.` })
   }
 }
 function show(f) {
@@ -149,7 +148,7 @@ function show(f) {
   }))
   tower.classList.toggle('topple', !!f.topple); $('#carry').style.setProperty('--lane', lane)
   $('#tip').textContent = f.say; $('#served').textContent = `${f.served} served tonight`
-  if (f.served >= 5 && !cheered) { cheered = true; party($('#game')); $('#tip').textContent = 'Five served. Shelly has the job.' }
+  if (f.served >= 5 && !cheered) { cheered = true; party($('#game')); play('fanfare') }
 }
 function drawRows(focus) {
   const kept = fall.contains(document.activeElement)
@@ -176,7 +175,7 @@ function take(l) {
   if (frames.length) { clearTimeout(showing); show(frames.pop()); frames = [] }
   const t = rows[0][l]; rows.shift(); rows.push(row()); lane = l
   stack.push(t); snap({ add: true, sound: 'pop', say: `Caught ${treats[t - 1]}.` }); settle()
-  if (stack.length > TALL) { const say = 'Too tall. Over it goes. Nothing is lost.'; snap({ topple: true, sound: 'boing', say }); stack = []; snap({ say }) }
+  if (stack.length > TALL) { const say = 'Too tall. Nothing is lost.'; snap({ topple: true, sound: 'boing', say }); stack = []; snap({ say }) }
   $('#heard').textContent = [...new Set(frames.map(f => f.say))].join(' ')
   drawRows(l); step()
 }
@@ -184,6 +183,7 @@ function start() {
   clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = 0; lane = 1; cheered = false
   for (let j = 0; j < 3; j++) seats.push(arrive())
   rows = [row(), row(), row()]; snap({ say: 'Tap a treat. Shelly catches it.' }); drawRows(); step()
+  $('#heard').textContent = 'Tap a treat. Shelly catches it.'
 }
 fall.addEventListener('click', e => { const b = e.target.closest('button'); if (b) take(+b.dataset.lane) })
 fall.addEventListener('keydown', e => {
