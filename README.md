@@ -24,5 +24,8 @@ Every interaction works by tap, by mouse and by keyboard, and holds still when t
 - Words are the game's wherever it has them: menu names from `cafe.ts`, postcard notes and stamps from `trips.ts`, the lane's works from `lane.ts`, hat names from `models.ts`, the rest from `STORE.md`. If the game changes one, change it here.
 - The page never asks for anything and keeps nothing, not even the sound choice.
 
+## Being found
+The page lives at https://plushcafe.app. `index.html` carries that address in the canonical link, the share tags and the structured data; `robots.txt` and `sitemap.xml` carry it too, and `vercel.json` sends the old `plushcafe.vercel.app` address there. Change all of them together if it moves, and the sitemap's date when the page's words change.
+
 ## Before it goes online
 Links to the privacy and support pages, and the two store links in place of "Soon on" when they exist.
