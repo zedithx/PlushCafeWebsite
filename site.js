@@ -95,9 +95,9 @@ for (const b of $$('#rail button')) b.addEventListener('click', () => {
 })
 
 // The café's game, Top Heavy, in small: rows of treats come down, the toy catches one on its head, two alike squash into the next, and guests help themselves.
-const treats = ['coffee beans', 'an espresso', 'a flat white', 'an iced latte', 'a matcha', 'a hot chocolate'], the = t => 'the ' + treats[t - 1].replace(/^an? /, '')
+const treats = ['good butter', 'a cookie', 'a croissant', 'a doughnut', 'a cinnamon roll', 'a slice of cake'], the = t => 'the ' + treats[t - 1].replace(/^an? /, '')
 const guests = ['fox', 'bunny', 'penguin', 'frog', 'duck'], firstRows = [[1, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2]], firstWants = [2, 3, 3, 4, 4]
-const BEST = 6, TALL = 5, BEAT = 340, fall = $('#fall'), tower = $('#tower'), pic = t => `art/item-coffee${t}.webp`
+const BEST = 6, TALL = 5, BEAT = 340, fall = $('#fall'), tower = $('#tower'), pic = t => `art/item-bake${t}.webp`
 let stack, rows, seats, served, sent, made, lane, frames = [], showing, cheered
 
 function row() {
@@ -117,8 +117,9 @@ function hand(seat, at, say) {
   const g = seats[seat], grows = at > 0 && stack[at - 1] < BEST
   if (at >= 0) stack.splice(at, 1)
   if (grows) stack[at - 1]++
-  served++; seats[seat] = arrive(seat)
-  snap({ seat, grew: grows ? at - 1 : -1, sound: 'coin', say: say || `The ${g.who} takes ${the(g.want)}.${grows ? ' The one below grows.' : ''}` })
+  served++; say = say || `The ${g.who} takes ${the(g.want)}.${grows ? ' The one below grows.' : ''}`
+  snap({ took: seat, grew: grows ? at - 1 : -1, sound: 'coin', say })
+  seats[seat] = arrive(seat); snap({ seat, say })
 }
 function settle() {
   for (;;) {
@@ -129,15 +130,15 @@ function settle() {
     if (i > 0) { const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t; snap({ squash: i - 1, sound: 'chime', say: `Two alike squash into ${treats[t - 1]}.` }); continue }
     at = stack.indexOf(BEST); if (at < 0) return
     // The biggest treat is shared by everybody waiting.
-    stack.splice(at, 1); seats.forEach((g, j) => hand(j, -1, 'Hot chocolate for everybody.')); frames[frames.length - 1].sound = 'fanfare'
+    stack.splice(at, 1); seats.forEach((g, j) => hand(j, -1, 'Cake for everybody.')); frames[frames.length - 2].sound = 'fanfare'
   }
 }
 function show(f) {
   $('#seats').replaceChildren(...f.seats.map((g, j) => {
     const li = document.createElement('li'), who = new Image(), want = new Image(), words = document.createElement('span')
-    who.src = `art/${g.who}-open.webp`; want.src = pic(g.want); who.alt = want.alt = ''; want.className = 'want'
+    who.src = `art/${g.who}-${f.took === j ? 'happy' : 'open'}.webp`; want.src = pic(g.want); who.alt = want.alt = ''; want.className = 'want'
     words.className = 'sr'; words.textContent = `The ${g.who} wants ${treats[g.want - 1]}.`
-    li.append(who, want, words); if (f.seat === j) li.className = 'new'
+    li.append(who, want, words); if (f.seat === j) li.className = 'new'; if (f.took === j) li.className = 'took'
     return li
   }))
   tower.replaceChildren(...f.stack.map((t, i) => {
