@@ -182,10 +182,14 @@ function take(l) {
 function start() {
   clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = 0; lane = 1; cheered = false
   for (let j = 0; j < 3; j++) seats.push(arrive())
-  rows = [row(), row(), row()]; snap({ say: 'Tap a treat. Shelly catches it.' }); drawRows(); step()
-  $('#heard').textContent = 'Tap a treat. Shelly catches it.'
+  rows = [row(), row(), row()]; snap({ say: 'Tap a lane to catch a treat.' }); drawRows(); step()
+  $('#heard').textContent = 'Tap a lane to catch a treat.'
 }
-fall.addEventListener('click', e => { const b = e.target.closest('button'); if (b) take(+b.dataset.lane) })
+// A tap anywhere in a lane, from the top row down to the floor, catches that lane's bottom treat.
+for (const el of [fall, $('#carry')]) el.addEventListener('click', e => {
+  const b = e.target.closest('button'), r = fall.getBoundingClientRect()
+  take(b ? +b.dataset.lane : Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4))))
+})
 fall.addEventListener('keydown', e => {
   const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = e.target.closest('button'); if (!way || !b) return
   e.preventDefault(); $$('button', fall)[(+b.dataset.lane + way + 4) % 4].focus()

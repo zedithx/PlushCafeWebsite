@@ -140,16 +140,21 @@
     <div class="words" data-rise>
       <p class="eyebrow">The night café</p>
       <h2 id="night-h">Somebody left this café in a hurry</h2>
-      <p>They left one order on the spike, and a tray. Your toy carries it now: catch what falls, stack it high, serve the neighbours.</p>
-      <p class="try">Have a go.</p>
+      <p>They left one order on the spike, and a tray. Your toy carries it now.</p>
+      <ol class="how try">
+        <li><span><b>Tap a lane</b> to catch a treat.</span></li>
+        <li><span><b>Two alike squash</b> into the next.</span></li>
+        <li><span><b>Guests take</b> what they asked for.</span></li>
+      </ol>
     </div>
     <div class="game" id="game" data-rise>
       <ul class="seats" id="seats" aria-label="Guests, and what each one wants"></ul>
-      <div class="fall" id="fall" role="group" aria-label="Treats coming down in four lanes. The bottom row is yours to catch."></div>
+      <div class="fall" id="fall" role="group" aria-label="Treats coming down in four lanes. Tap a lane to catch its bottom treat."></div>
       <div class="carry" id="carry">
         <div class="me"><ol class="tower" id="tower" aria-label="Your tower, from the bottom up"></ol><span class="tray"></span><img src="art/turtle.webp" width="568" height="600" alt="Shelly, carrying the tray"></div>
       </div>
-      <p class="tip" aria-hidden="true"><span id="tip">Tap a treat. Shelly catches it.</span></p>
+      <p class="tip" aria-hidden="true"><span id="tip">Tap a lane to catch a treat.</span></p>
+      <p class="ladder" role="img" aria-label="Two alike make the next: butter, cookie, croissant, doughnut, cinnamon roll, cake."><img src="art/item-bake1.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake2.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake3.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake4.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake5.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake6.webp" width="128" height="128" alt=""></p>
       <p class="sr" role="status" id="heard"></p>
       <p class="tally"><img src="art/icon-star.webp" width="128" height="128" alt=""><span id="served">0 served tonight</span><button type="button" id="again">Start again</button></p>
     </div>
