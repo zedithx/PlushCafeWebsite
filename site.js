@@ -153,9 +153,9 @@ function show(f) {
 }
 function drawRows(focus) {
   const kept = fall.contains(document.activeElement)
-  fall.replaceChildren(...[2, 1, 0].flatMap(r => rows[r].map((t, l) => {
+  fall.replaceChildren(...[3, 2, 1, 0].flatMap(r => rows[r].map((t, l) => {
     const img = new Image(); img.src = pic(t); img.alt = ''
-    if (r) { const far = document.createElement('span'); far.className = `far${r}`; far.append(img); return far }
+    if (r) { const far = document.createElement('span'); far.className = r === 3 ? 'far top' : 'far'; far.append(img); return far }
     const b = document.createElement('button'); b.type = 'button'; b.dataset.lane = l; b.append(img)
     b.setAttribute('aria-label', `Lane ${l + 1}: ${treats[t - 1]}`)
     return b
@@ -183,7 +183,7 @@ function take(l) {
 function start() {
   clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = 0; lane = 1; cheered = false
   for (let j = 0; j < 3; j++) seats.push(arrive())
-  rows = [row(), row(), row()]; snap({ say: 'Tap a lane to catch a treat.' }); drawRows(); step()
+  rows = [row(), row(), row(), row()]; snap({ say: 'Tap a lane to catch a treat.' }); drawRows(); step()
   $('#heard').textContent = 'Tap a lane to catch a treat.'
 }
 // A tap anywhere in a lane, from the top row down to the floor, catches that lane's bottom treat.
