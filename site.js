@@ -117,7 +117,7 @@ function hand(seat, at, say) {
   const g = seats[seat], grows = at > 0 && stack[at - 1] < BEST
   if (at >= 0) stack.splice(at, 1)
   if (grows) stack[at - 1]++
-  served++; say = say || `The ${g.who} takes ${the(g.want)}.${grows ? ' The one below grows.' : ''}`
+  served++; say = say || `The ${g.who} takes ${the(g.want)}.`
   snap({ took: seat, grew: grows ? at - 1 : -1, sound: 'coin', say })
   seats[seat] = arrive(seat); snap({ seat, say })
 }
