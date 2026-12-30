@@ -25,4 +25,4 @@ Every interaction works by tap, by mouse and by keyboard, and holds still when t
 - The page never asks for anything and keeps nothing, not even the sound choice.
 
 ## Before it goes online
-A web address of its own (it is at https://plushcafe.vercel.app for now, and `og:url`, `og:image` and `twitter:image` in `index.html` carry that address in full, so change all three when it moves), links to the privacy and support pages, and the two store links in place of "Soon on" when they exist.
+Links to the privacy and support pages, and the two store links in place of "Soon on" when they exist.
