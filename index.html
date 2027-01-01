@@ -153,6 +153,8 @@
         <li><span><b>Tap a lane</b> to catch a treat.</span></li>
         <li><span><b>Two alike squash</b> into the next.</span></li>
         <li><span><b>Guests take</b> what they asked for.</span></li>
+        <li><span><b>Set one aside</b> on the plate.</span></li>
+        <li><span><b>Fill the bar,</b> then start a party.</span></li>
       </ol>
     </div>
     <div class="game" id="game" data-rise>
@@ -161,8 +163,14 @@
       <div class="carry" id="carry">
         <div class="me"><ol class="tower" id="tower" aria-label="Your tower, from the bottom up"></ol><span class="tray"></span><img src="art/turtle.webp" width="568" height="600" alt="Shelly, carrying the tray"></div>
       </div>
+      <div class="side">
+        <button type="button" class="plate" id="plate" aria-label="Plate: empty. Set the top treat aside"></button>
+        <span aria-hidden="true">Plate</span>
+        <div class="meter" id="meter" role="img" aria-label="The party bar"><i id="fill"></i></div>
+        <button type="button" class="throw" id="throw" hidden>Start the party</button>
+      </div>
       <p class="tip" aria-hidden="true"><span id="tip">Tap a lane to catch a treat.</span></p>
-      <div class="ladder"><p>Two alike make the next</p><div id="ladder" role="img" aria-label="Butter, cookie, croissant, doughnut, cinnamon roll, cake."><img src="art/item-bake1.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake2.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake3.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake4.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake5.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake6.webp" width="128" height="128" alt=""></div></div>
+      <div class="ladder"><p>Two alike make the next</p><div id="ladder" role="img" aria-label="Butter, cookie, croissant, doughnut, cinnamon roll, cake, fruit tart, occasion cake."><img src="art/item-bake1.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake2.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake3.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake4.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake5.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake6.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake7.webp" width="128" height="128" alt=""><i>›</i><img src="art/item-bake8.webp" width="128" height="128" alt=""></div></div>
       <p class="sr" role="status" id="heard"></p>
       <p class="tally"><img src="art/icon-star.webp" width="128" height="128" alt=""><span id="served">0 served tonight</span><button type="button" id="again">Start again</button></p>
     </div>
@@ -241,13 +249,16 @@
   <section class="kind" aria-labelledby="kind-h">
     <h2 id="kind-h" data-rise>It will never tell you off</h2>
     <ul>
-      <li data-rise><strong>No adverts.</strong> Not one.</li>
-      <li data-rise><strong>No streaks to lose.</strong> Come back when you like.</li>
-      <li data-rise><strong>No sad toys.</strong> They never get ill, and they never get cross.</li>
+      <li data-rise><img src="art/icon-sparkle.webp" width="128" height="128" alt="" loading="lazy"><strong>No adverts.</strong> Not one.</li>
+      <li data-rise><img src="art/icon-tea.webp" width="128" height="128" alt="" loading="lazy"><strong>No streaks to lose.</strong> Come back when you like.</li>
+      <li data-rise><img src="art/icon-heart.webp" width="128" height="128" alt="" loading="lazy"><strong>No sad toys.</strong> They never get ill, and they never get cross.</li>
     </ul>
   </section>
 
   <section class="soon" id="soon" aria-labelledby="soon-h">
+    <div class="dusk"><div class="outside">
+      <img src="art/night-cafe.webp" width="1560" height="1020" alt="The café at night with its lights on, and five toys waiting outside" loading="lazy">
+      <b aria-hidden="true">PlushCafe</b>
     <div class="queue" aria-hidden="true">
       <img src="art/duck-happy.webp" width="360" height="420" alt="" loading="lazy">
       <img src="art/penguin-happy.webp" width="360" height="420" alt="" loading="lazy">
@@ -255,6 +266,7 @@
       <img src="art/bunny-happy.webp" width="360" height="420" alt="" loading="lazy">
       <img src="art/frog-happy.webp" width="360" height="420" alt="" loading="lazy">
     </div>
+    </div></div>
     <h2 id="soon-h">Opening soon</h2>
     <p>Go and tell the one on your shelf.</p>
     <p class="stores">Soon on iPhone and Android</p>
