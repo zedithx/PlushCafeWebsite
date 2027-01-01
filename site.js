@@ -95,12 +95,10 @@ for (const b of $$('#rail button')) b.addEventListener('click', () => {
 })
 
 // The café's game, Top Heavy, in small: rows of treats come down, the toy catches one on its head, two alike squash into the next, and guests help themselves.
-// Two things are the player's to time, as in the game: the plate (a treat set aside) and the party, which waits until it is started.
 const treats = ['good butter', 'a cookie', 'a croissant', 'a doughnut', 'a cinnamon roll', 'a slice of cake', 'a fruit tart', 'an occasion cake'], the = t => 'the ' + treats[t - 1].replace(/^an? /, '')
 const guests = ['fox', 'bunny', 'penguin', 'frog', 'duck'], firstRows = [[1, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2]], firstWants = [2, 3, 3, 4, 4]
-// The party bar fills from guests served and from chains of squashes, a long chain far more than the same squashes one by one. A party lasts PARTY milliseconds.
-const BEST = 8, TALL = 5, BEAT = 340, FULL = 10, PARTY = 6000, CHAIN = [0, 2, 5, 9], fall = $('#fall'), tower = $('#tower'), pic = t => `art/item-bake${t}.webp`
-let stack, rows, seats, served, sent, made, lane, plate, meter, gala, frames = [], showing, cheered
+const BEST = 8, TALL = 5, BEAT = 340, fall = $('#fall'), tower = $('#tower'), pic = t => `art/item-bake${t}.webp`
+let stack, rows, seats, served, sent, made, lane, frames = [], showing, cheered
 
 function row() {
   const n = made++; if (firstRows[n]) return [...firstRows[n]]
@@ -115,30 +113,28 @@ function arrive(seat) {
   return { who: free[n % free.length], want: firstWants[n] || fresh[Math.floor(Math.random() * fresh.length)] }
 }
 // Every change is kept as a picture of the moment, and they are shown one beat apart, so it can be seen who did what.
-const snap = fx => frames.push({ stack: [...stack], seats: seats.map(g => ({ ...g })), served, plate, meter, gala: gala > 0, ...fx })
-const fuel = n => { if (!gala) meter = Math.min(FULL, meter + n) }
-function hand(seat, at, run) {
+const snap = fx => frames.push({ stack: [...stack], seats: seats.map(g => ({ ...g })), served, ...fx })
+function hand(seat, at) {
   const g = seats[seat], grows = at > 0 && stack[at - 1] < BEST
   if (at >= 0) stack.splice(at, 1)
   if (grows) stack[at - 1]++
-  served++; fuel(at < 0 ? 1 : 1 + run); const say = served === 5 ? 'Five served. Shelly has the job.' : `The ${g.who} takes ${the(g.want)}.`
+  served++; const say = served === 5 ? 'Five served. Shelly has the job.' : `The ${g.who} takes ${the(g.want)}.`
   snap({ took: seat, grew: grows ? at - 1 : -1, sound: 'coin', say })
   seats[seat] = arrive(seat); snap({ seat, say })
 }
 function settle() {
-  let chain = 0, run = 0
   for (;;) {
     let at = -1, seat = -1
     for (let i = stack.length - 1; i >= 0 && at < 0; i--) { seat = seats.findIndex(g => g.want === stack[i]); if (seat >= 0) at = i }
-    if (at >= 0) { hand(seat, at, ++run); continue }
+    if (at >= 0) { hand(seat, at); continue }
     let i = stack.length - 1; while (i > 0 && stack[i] !== stack[i - 1]) i--
     if (i > 0) {
-      const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t; fuel(CHAIN[Math.min(CHAIN.length, ++chain) - 1])
+      const t = Math.min(BEST, stack[i] + 1); stack.splice(i, 1); stack[i - 1] = t
       snap({ squash: i - 1, sound: 'chime', say: `Two squash into ${treats[t - 1]}.` }); continue
     }
     // The biggest treat, when nobody asked for it, is shared by everybody waiting.
     at = stack.indexOf(BEST); if (at < 0) return
-    stack.splice(at, 1); snap({ sound: 'fanfare', say: 'An occasion cake. Everybody has some.' }); seats.forEach((g, j) => hand(j, -1, ++run))
+    stack.splice(at, 1); snap({ sound: 'fanfare', say: 'An occasion cake. Everybody has some.' }); seats.forEach((g, j) => hand(j, -1))
   }
 }
 function show(f) {
@@ -156,11 +152,6 @@ function show(f) {
     return li
   }))
   tower.classList.toggle('topple', !!f.topple); $('#carry').style.setProperty('--lane', lane)
-  const dish = $('#plate'), on = dish.firstChild, ready = f.meter >= FULL && !f.gala
-  if ((on ? +on.dataset.t : 0) !== f.plate) { const img = new Image(); img.src = pic(f.plate || 1); img.alt = ''; img.dataset.t = f.plate; dish.replaceChildren(...(f.plate ? [img] : [])) }
-  dish.setAttribute('aria-label', f.plate ? `Plate: ${treats[f.plate - 1]}. Put it back on top` : 'Plate: empty. Set the top treat aside')
-  $('#game').classList.toggle('gala', f.gala); if (!f.gala) $('#fill').style.width = `${f.meter / FULL * 100}%`
-  $('#meter').hidden = ready; $('#throw').hidden = !ready
   $$('#ladder img').forEach((img, t) => img.classList.toggle('asked', f.seats.some(g => g.want === t + 1)))
   $('#tip').textContent = f.say; $('#served').textContent = `${f.served} served tonight`
   if (f.served >= 5 && !cheered) { cheered = true; party($('#game')); play('fanfare') }
@@ -191,18 +182,14 @@ const flush = () => { if (frames.length) { clearTimeout(showing); show(frames.po
 const tell = () => { $('#heard').textContent = [...new Set(frames.map(f => f.say))].join(' '); step() }
 function take(l) {
   flush()
-  const t = rows[0][l]; let n = 1; lane = l
-  if (gala > 0) {
-    // A party: every treat of the kind tapped comes along, from the two nearest rows, and nothing can topple.
-    n = rows[0].filter(x => x === t).length; rows[1] = rows[1].map(x => x === t ? (n++, 1 + Math.floor(Math.random() * 4)) : x)
-  }
-  rows.shift(); rows.push(row()); for (let i = 0; i < n; i++) stack.push(t)
-  snap({ add: true, sound: 'pop', say: n > 1 ? `${n} of a kind, all at once.` : `Caught ${treats[t - 1]}.` }); settle()
-  if (stack.length > TALL && !gala) { const say = 'Too tall. Nothing is lost.'; snap({ topple: true, sound: 'boing', say }); stack = []; snap({ say }) }
+  const t = rows[0][l]; lane = l
+  rows.shift(); rows.push(row()); stack.push(t)
+  snap({ add: true, sound: 'pop', say: `Caught ${treats[t - 1]}.` }); settle()
+  if (stack.length > TALL) { const say = 'Too tall. Nothing is lost.'; snap({ topple: true, sound: 'boing', say }); stack = []; snap({ say }) }
   drawRows(l); tell()
 }
 function start() {
-  clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = plate = meter = gala = 0; lane = 1; cheered = false
+  clearTimeout(showing); frames = []; stack = []; seats = []; served = sent = made = 0; lane = 1; cheered = false
   for (let j = 0; j < 3; j++) seats.push(arrive())
   rows = [row(), row(), row(), row()]; snap({ say: 'Tap a lane to catch a treat.' }); drawRows(); step()
   $('#heard').textContent = 'Tap a lane to catch a treat.'
@@ -216,30 +203,6 @@ fall.addEventListener('keydown', e => {
   const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = e.target.closest('button'); if (!way || !b) return
   e.preventDefault(); $$('button', fall)[(+b.dataset.lane + way + 4) % 4].focus()
 })
-// The plate: the top treat is set aside on an empty one, and what lies on a full one goes back on top. Not when that would topple the tower.
-$('#plate').addEventListener('click', () => {
-  flush()
-  const fits = stack[stack.length - 1] === plate || seats.some(g => g.want === plate)
-  if (plate && stack.length >= TALL && !gala && !fits) snap({ say: 'No room on the tray yet.' })
-  else if (plate) { const t = plate; stack.push(t); plate = 0; snap({ add: true, sound: 'pop', say: `Back on top: ${treats[t - 1]}.` }); settle() }
-  else if (stack.length) { plate = stack.pop(); snap({ sound: 'tap', say: `Set aside: ${treats[plate - 1]}.` }); settle() }
-  else snap({ say: 'Nothing to set aside yet.' })
-  tell()
-})
-// The party waits until it is started. The tower is put in order, biggest at the bottom, and the clock only ever runs down.
-$('#throw').addEventListener('click', e => {
-  if (meter < FULL || gala) return
-  const here = document.activeElement === e.currentTarget
-  flush(); meter = 0; gala = PARTY; stack.sort((a, b) => b - a); $('#fill').style.width = '100%'
-  snap({ sound: 'fanfare', say: 'Party! Tap a treat and all of its kind come.' }); settle(); tell(); party($('#game'), 24)
-  if (here) $('button', fall)?.focus({ preventScroll: true })
-})
-setInterval(() => {
-  if (!(gala > 0)) return   // it runs down whatever is tapped: a clock that waited for the pictures could be held open by tapping fast
-  gala -= 100; $('#fill').style.width = `${Math.max(0, gala) / PARTY * 100}%`
-  if (gala > 0) return
-  flush(); gala = 0; stack.length = Math.min(stack.length, TALL - 1); snap({ say: 'The party is over.' }); tell()
-}, 100)
 $('#again').addEventListener('click', () => { play('whoosh'); start() })
 for (let t = 1; t <= BEST; t++) new Image().src = pic(t)
 start()

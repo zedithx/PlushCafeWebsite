@@ -187,16 +187,6 @@ section:not(.hero){position:relative;padding:var(--gap) var(--edge)}
 @keyframes drop{from{transform:translateY(-110px);opacity:.4}}
 @keyframes topple{to{transform:rotate(75deg) translateY(20%);opacity:0}}
 .tip{text-align:center;font-weight:800;color:var(--deep);min-height:1.6em;margin:.5rem 0 .2rem}
-.side{display:flex;align-items:center;gap:10px;margin:8px 2px 0;font-weight:800;font-size:.88rem;color:var(--soft)}
-.plate{flex:none;width:52px;height:52px;border-radius:50%;background:radial-gradient(var(--paper) 50%,#EADFD2 52% 64%,var(--paper) 66%);box-shadow:0 0 0 2px var(--line),0 3px 0 var(--line);display:grid;place-items:center;transition:transform .15s var(--spring)}
-.plate:active{transform:scale(.92)}
-.plate img{width:40px;height:auto;animation:pop .3s var(--spring)}
-.meter{flex:1;height:18px;margin-left:6px;border-radius:99px;background:var(--lanec);box-shadow:inset 0 0 0 2px #fff8;overflow:hidden}
-.meter i{display:block;height:100%;width:0;border-radius:99px;background:var(--mint);transition:width .3s}
-.gala .meter i{background:var(--berry);transition:width .1s linear}
-.throw{flex:1;margin-left:6px;min-height:44px;border-radius:99px;background:var(--berry);color:#fff;font-weight:800;font-size:.95rem;box-shadow:0 4px 0 var(--deep);animation:pop .35s var(--spring)}
-.throw:active{translate:0 3px;box-shadow:0 1px 0 var(--deep)}
-.game.gala{box-shadow:0 26px 50px #12251c66,0 0 0 6px var(--lamp)}
 .ladder{margin:.4rem 0 .3rem;padding:8px 10px 10px;border-radius:18px;background:var(--lanec);text-align:center}
 .ladder p{font-weight:800;font-size:.92rem;color:var(--deep);margin-bottom:6px}
 .ladder div{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-weight:800}
