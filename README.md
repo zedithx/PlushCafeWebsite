@@ -12,7 +12,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 |---|---|
 | The café (top) | Wake five toys. Each one puts part of the room right, as the story does |
 | Your toy | Take Shelly's picture: photographed, cut out, awake. Then try hats on |
-| The tray | A small piece of Top Heavy, the café’s game. Tap a treat in the bottom row and Shelly catches it; two alike squash, guests take what they asked for, too tall a tower topples and nothing is lost. Rows wait for a tap here; in the game they fall. Orders never run out |
+| The tray | A small piece of Top Heavy, the café’s game. Tap a lane and Shelly catches its bottom treat; two alike squash, guests take what they asked for, too tall a tower topples and nothing is lost. As in the game, a treat can be set aside on the plate, and a full bar lets the visitor start a short party where all of a kind come at once |
 | Postcards | Turn four over |
 | The lane | The game's ten works in its own order, then a party |
 
